@@ -1,0 +1,356 @@
+/* ── Design Tokens ─────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --color-bg: #eff3f4;
+  --color-form-bg: #ffffff;
+  --color-border: #ddd;
+  --color-primary: #217093;
+  --color-accent: #4eb8dd;
+  --color-text: #353538;
+  --color-input-bg: #f3fafd;
+  --color-label: #217093;
+  --color-btn-bg: #4eb8dd;
+  --color-btn-hover: #217093;
+  --color-avatar-border: #217093;
+  --color-helper: #217093;
+  --transition: 0.25s ease-out;
+  --radius: 0.5em;
+  --radius-sm: 4px;
+  --font: 'Inter', 'Source Sans Pro', sans-serif;
+}
+
+[data-theme="dark"] {
+  --color-bg: #0d1117;
+  --color-form-bg: #161b22;
+  --color-border: #30363d;
+  --color-primary: #58a6ff;
+  --color-accent: #79c0ff;
+  --color-text: #e6edf3;
+  --color-input-bg: #0d1117;
+  --color-label: #79c0ff;
+  --color-btn-bg: #1f6feb;
+  --color-btn-hover: #388bfd;
+  --color-avatar-border: #388bfd;
+  --color-helper: #58a6ff;
+}
+
+/* ── Reset / Base ───────────────────────────────────────── */
+html { width: 100%; height: 100%; }
+
+body {
+  background-color: var(--color-bg);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease;
+}
+
+/* ── Dark Mode Toggle ───────────────────────────────────── */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 100;
+  background: var(--color-form-bg);
+  border: 1.5px solid var(--color-border);
+  border-radius: 50px;
+  padding: 0.4em 0.9em;
+  font-size: 0.85em;
+  font-family: var(--font);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.theme-toggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ── Analyzer CTA ───────────────────────────────────────── */
+.analyzer-cta {
+  text-align: center;
+  margin-top: 1.25em;
+}
+.analyzer-cta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.6em 1.4em;
+  background: linear-gradient(135deg, #217093, #4eb8dd);
+  color: #fff;
+  border-radius: 50px;
+  text-decoration: none;
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 14px rgba(78, 184, 221, 0.35);
+}
+.analyzer-cta a:hover { opacity: 0.88; transform: translateY(-1px); }
+
+/* ── Form ───────────────────────────────────────────────── */
+form {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--color-form-bg);
+  margin: 0;
+  padding: 2.25em;
+  box-sizing: border-box;
+  border: solid 1px var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* SVG / Avatar */
+form .svgContainer {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 1em;
+  border-radius: 50%;
+  pointer-events: none;
+}
+form .svgContainer div {
+  position: relative;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  padding-bottom: 100%;
+}
+form .svgContainer .mySVG {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+form .svgContainer:after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  z-index: 10;
+  width: inherit;
+  height: inherit;
+  box-sizing: border-box;
+  border: solid 2.5px var(--color-avatar-border);
+  border-radius: 50%;
+  transition: border-color 0.3s ease;
+}
+
+/* Input Groups */
+form .inputGroup {
+  margin: 0 0 2em;
+  padding: 0;
+  position: relative;
+}
+form .inputGroup:last-of-type { margin-bottom: 0; }
+
+form label {
+  margin: 0 0 12px;
+  display: block;
+  font-size: 1.25em;
+  color: var(--color-label);
+  font-weight: 700;
+  font-family: inherit;
+  transition: color 0.3s ease;
+}
+
+form input[type=email],
+form input[type=text],
+form input[type=number],
+form input[type=url],
+form input[type=search],
+form input[type=password] {
+  display: block;
+  margin: 0;
+  padding: 0.875em 1em 0;
+  background-color: var(--color-input-bg);
+  border: solid 2px var(--color-primary);
+  border-radius: var(--radius-sm);
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 65px;
+  font-size: 1.55em;
+  color: var(--color-text);
+  font-weight: 600;
+  font-family: inherit;
+  transition: box-shadow 0.2s linear, border-color 0.25s ease-out, background-color 0.3s ease, color 0.3s ease;
+}
+form input[type=email]:focus,
+form input[type=text]:focus,
+form input[type=number]:focus,
+form input[type=url]:focus,
+form input[type=search]:focus,
+form input[type=password]:focus {
+  outline: none;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+  border: solid 2px var(--color-accent);
+}
+
+form button {
+  display: block;
+  margin: 0;
+  padding: 0.65em 1em 1em;
+  background-color: var(--color-btn-bg);
+  border: none;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  box-shadow: none;
+  width: 100%;
+  height: 65px;
+  font-size: 1.55em;
+  color: #fff;
+  font-weight: 600;
+  font-family: inherit;
+  transition: background-color 0.2s ease-out;
+  cursor: pointer;
+}
+form button:hover, form button:active { background-color: var(--color-btn-hover); }
+
+/* Email helper / placeholder */
+form .inputGroup1 .helper { position: absolute; z-index: 1; font-family: inherit; }
+form .inputGroup1 .helper1 {
+  top: 0; left: 0;
+  transform: translate(1em, 2.2em) scale(1);
+  transform-origin: 0 0;
+  color: var(--color-helper);
+  font-size: 1.55em;
+  font-weight: 400;
+  opacity: 0.65;
+  pointer-events: none;
+  transition: transform 0.2s ease-out, opacity 0.2s linear;
+}
+form .inputGroup1.focusWithText .helper {
+  transform: translate(1em, 1.55em) scale(0.6);
+  opacity: 1;
+}
+
+/* Password input group */
+form .inputGroup2 input[type=password] { padding: 0.4em 1em 0.5em; }
+form .inputGroup2 input[type=text] { padding: 0.025em 1em 0; }
+form .inputGroup2 #showPasswordToggle {
+  display: block;
+  padding: 0 0 0 1.45em;
+  position: absolute;
+  top: 0.25em; right: 0;
+  font-size: 1em;
+}
+form .inputGroup2 #showPasswordToggle input {
+  position: absolute;
+  z-index: -1;
+  opacity: 0;
+}
+form .inputGroup2 #showPasswordToggle .indicator {
+  position: absolute;
+  top: 0; left: 0;
+  height: 0.85em; width: 0.85em;
+  background-color: var(--color-input-bg);
+  border: solid 2px var(--color-primary);
+  border-radius: 3px;
+}
+form .inputGroup2 #showPasswordToggle .indicator:after {
+  content: "";
+  position: absolute;
+  left: 0.25em; top: 0.025em;
+  width: 0.2em; height: 0.5em;
+  border: solid var(--color-primary);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  visibility: hidden;
+}
+form .inputGroup2 #showPasswordToggle input:checked ~ .indicator:after { visibility: visible; }
+form .inputGroup2 #showPasswordToggle input:focus ~ .indicator,
+form .inputGroup2 #showPasswordToggle input:hover ~ .indicator { border-color: var(--color-accent); }
+form .inputGroup2 #showPasswordToggle input:disabled ~ .indicator { opacity: 0.5; }
+form .inputGroup2 #showPasswordToggle input:disabled ~ .indicator:after { visibility: hidden; }
+
+/* ── Inline Strength Bar (login page) ───────────────────── */
+.strength-bar-wrap {
+  margin-top: 0.55em;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.strength-bar-wrap .seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--color-border);
+  transition: background 0.35s ease;
+}
+.strength-bar-wrap .seg.active-1 { background: #ef4444; }
+.strength-bar-wrap .seg.active-2 { background: #f97316; }
+.strength-bar-wrap .seg.active-3 { background: #eab308; }
+.strength-bar-wrap .seg.active-4 { background: #22c55e; }
+.strength-bar-wrap .seg.active-5 { background: #10b981; }
+
+.strength-label {
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--color-helper);
+  margin-top: 0.3em;
+  min-height: 1em;
+  transition: color 0.35s ease;
+}
+
+/* ── Success Overlay ────────────────────────────────────── */
+.success-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--color-form-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 50;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.5s ease;
+  border-radius: var(--radius);
+}
+.success-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+.success-content h2 {
+  color: var(--color-primary);
+  font-size: 1.8em;
+  margin: 0.5em 0;
+  font-weight: 800;
+}
+.success-content p {
+  color: var(--color-text);
+  margin-bottom: 1.5em;
+  opacity: 0.7;
+}
+.success-icon {
+  font-size: 3em;
+  display: block;
+  margin-bottom: 0.2em;
+}
+.reload-btn {
+  background: var(--color-border) !important;
+  color: var(--color-text) !important;
+  font-size: 0.9em !important;
+  height: 45px !important;
+  padding: 0 1.5em !important;
+  width: auto !important;
+  margin: 0 auto !important;
+}

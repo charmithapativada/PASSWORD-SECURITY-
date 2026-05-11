@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Analyze your password strength with detailed feedback, entropy score, and improvement tips.">
+  <title>Password Strength Analyzer</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ───────────────────────────────────────────── */
+    :root {
+      --bg: #eff3f4;
+      --card: #ffffff;
+      --border: #dde3e7;
+      --primary: #217093;
+      --accent: #4eb8dd;
+      --text: #1e2a35;
+      --muted: #607080;
+      --font: 'Inter', sans-serif;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 32px rgba(33,112,147,.10);
+      --tr: .25s ease;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --primary: #58a6ff;
+      --accent: #79c0ff;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --shadow: 0 8px 32px rgba(0,0,0,.4);
+    }
+
+    /* ── Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 3rem;
+      transition: background .3s ease, color .3s ease;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    .top-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .4em;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .9rem;
+      transition: opacity var(--tr);
+    }
+    .back-link:hover { opacity: .75; }
+    .theme-toggle {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      padding: .35em .9em;
+      font-size: .82rem;
+      font-family: var(--font);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color var(--tr), color var(--tr);
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Card ─────────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.25rem 2.5rem;
+      box-shadow: var(--shadow);
+      transition: background .3s, border-color .3s;
+    }
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: .35rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: .95rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* ── Input ────────────────────────────────────────────── */
+    .input-wrap {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 1em 3.5em 1em 1.1em;
+      font-size: 1.2rem;
+      font-family: var(--font);
+      font-weight: 600;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      outline: none;
+      transition: border-color var(--tr), box-shadow var(--tr);
+      letter-spacing: .05em;
+    }
+    .input-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(78,184,221,.18);
+    }
+    @keyframes flash {
+      0% { background: var(--bg); }
+      50% { background: rgba(78, 184, 221, 0.3); }
+      100% { background: var(--bg); }
+    }
+    .gen-flash {
+      animation: flash 0.5s ease;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 1em;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--muted);
+      padding: 0;
+      line-height: 1;
+      transition: color var(--tr);
+    }
+    .eye-btn:hover { color: var(--primary); }
+
+    /* ── Strength meter ───────────────────────────────────── */
+    .meter-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: .55rem;
+    }
+    .seg {
+      flex: 1;
+      height: 6px;
+      border-radius: 6px;
+      background: var(--border);
+      transition: background .4s ease;
+    }
+    .seg.c1 { background: #ef4444; }
+    .seg.c2 { background: #f97316; }
+    .seg.c3 { background: #eab308; }
+    .seg.c4 { background: #22c55e; }
+    .seg.c5 { background: #10b981; }
+
+    .strength-badge {
+      display: inline-block;
+      font-size: .78rem;
+      font-weight: 700;
+      padding: .2em .75em;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      transition: background .4s, color .4s;
+      background: var(--border);
+      color: var(--muted);
+    }
+    .strength-badge.s1 { background:#fef2f2; color:#ef4444; }
+    .strength-badge.s2 { background:#fff7ed; color:#f97316; }
+    .strength-badge.s3 { background:#fefce8; color:#b45309; }
+    .strength-badge.s4 { background:#f0fdf4; color:#16a34a; }
+    .strength-badge.s5 { background:#ecfdf5; color:#059669; }
+    [data-theme="dark"] .strength-badge.s1 { background:#3b1212; color:#f87171; }
+    [data-theme="dark"] .strength-badge.s2 { background:#3b1d0e; color:#fb923c; }
+    [data-theme="dark"] .strength-badge.s3 { background:#3b320a; color:#facc15; }
+    [data-theme="dark"] .strength-badge.s4 { background:#0d2e1a; color:#4ade80; }
+    [data-theme="dark"] .strength-badge.s5 { background:#072520; color:#34d399; }
+
+    /* ── Checks grid ──────────────────────────────────────── */
+    .section-title {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .75rem;
+    }
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .6rem;
+      margin-bottom: 1.75rem;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: .55em;
+      font-size: .88rem;
+      font-weight: 500;
+      padding: .65em .9em;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      transition: border-color .35s, color .35s, background .35s;
+    }
+    .check-item .icon { font-size: 1rem; transition: transform .3s; }
+    .check-item.pass {
+      border-color: #22c55e;
+      color: #16a34a;
+      background: #f0fdf4;
+    }
+    [data-theme="dark"] .check-item.pass {
+      background: #0d2e1a;
+      color: #4ade80;
+      border-color: #166534;
+    }
+    .check-item.pass .icon { transform: scale(1.2); }
+    .check-item.fail { color: var(--muted); }
+
+    /* ── Stats row ────────────────────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-bottom: 1.75rem;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .9em 1em;
+      text-align: center;
+      transition: border-color var(--tr);
+    }
+    .stat-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -.02em;
+    }
+    .stat-lbl {
+      font-size: .72rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: .2em;
+    }
+
+    /* ── Suggestions ──────────────────────────────────────── */
+    .suggestions {
+      background: linear-gradient(135deg,rgba(33,112,147,.07),rgba(78,184,221,.07));
+      border: 1.5px solid rgba(78,184,221,.25);
+      border-radius: var(--radius-sm);
+      padding: 1em 1.1em;
+      margin-bottom: 1.75rem;
+    }
+    .suggestions ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: .45em;
+    }
+    .suggestions li {
+      font-size: .87rem;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      gap: .5em;
+    }
+    .suggestions li::before {
+      content: "→";
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .no-suggest {
+      font-size: .87rem;
+      color: #16a34a;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .no-suggest { color: #4ade80; }
+
+    /* ── Copy button ──────────────────────────────────────── */
+    .copy-btn {
+      width: 100%;
+      padding: .85em;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-family: var(--font);
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .01em;
+      transition: opacity .2s, transform .2s;
+      box-shadow: 0 4px 18px rgba(78,184,221,.3);
+    }
+    .copy-btn:hover { opacity: .88; transform: translateY(-1px); }
+    .copy-btn:active { transform: translateY(0); }
+
+    /* ── Crack time ───────────────────────────────────────── */
+    .crack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .8em 1em;
+      margin-bottom: 1.75rem;
+      font-size: .88rem;
+    }
+    .crack-label { color: var(--muted); font-weight: 500; }
+    .crack-value { font-weight: 700; color: var(--primary); }
+
+    @media (max-width: 520px) {
+      .card { padding: 1.5rem 1.25rem; }
+      .checks { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="./index.html" class="back-link" id="backLink">← Back to Login</a>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark</button>
+  </div>
+
+  <div class="card">
+    <h1>🔐 Password Analyzer</h1>
+    <p class="subtitle">Type any password below to get an instant, detailed strength report.</p>
+
+    <div class="input-wrap">
+      <input type="password" id="pwdInput" placeholder="Enter your password…" autocomplete="off" spellcheck="false">
+      <button class="eye-btn" id="eyeBtn" aria-label="Toggle visibility">👁️</button>
+    </div>
+
+    <div class="meter-row" id="meterRow">
+      <div class="seg" id="s1"></div>
+      <div class="seg" id="s2"></div>
+      <div class="seg" id="s3"></div>
+      <div class="seg" id="s4"></div>
+      <div class="seg" id="s5"></div>
+    </div>
+    <span class="strength-badge" id="strengthBadge">Enter a password</span>
+
+    <p class="section-title">Requirements</p>
+    <div class="checks" id="checks">
+      <div class="check-item fail" id="ck-len8"><span class="icon">❌</span> ≥ 8 characters</div>
+      <div class="check-item fail" id="ck-len14"><span class="icon">❌</span> ≥ 14 characters</div>
+      <div class="check-item fail" id="ck-upper"><span class="icon">❌</span> Uppercase letter</div>
+      <div class="check-item fail" id="ck-lower"><span class="icon">❌</span> Lowercase letter</div>
+      <div class="check-item fail" id="ck-digit"><span class="icon">❌</span> Number</div>
+      <div class="check-item fail" id="ck-special"><span class="icon">❌</span> Special character</div>
+    </div>
+
+    <p class="section-title">Statistics</p>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-val" id="statLen">0</div>
+        <div class="stat-lbl">Length</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statEntropy">0</div>
+        <div class="stat-lbl">Entropy (bits)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statPool">0</div>
+        <div class="stat-lbl">Char Pool</div>
+      </div>
+    </div>
+
+    <div class="crack-row">
+      <span class="crack-label">⏱ Estimated crack time</span>
+      <span class="crack-value" id="crackTime">—</span>
+    </div>
+
+    <p class="section-title">Suggestions</p>
+    <div class="suggestions" id="suggestions">
+      <p class="no-suggest" style="display:none" id="allGood">✅ Excellent! Your password meets all criteria.</p>
+      <ul id="tipList"></ul>
+    </div>
+
+    <!-- Password Generator Section -->
+    <div class="generator-card">
+      <p class="section-title">✨ Password Generator</p>
+      <div class="gen-controls">
+        <div class="gen-row">
+          <label for="genLen">Length: <span id="lenVal">16</span></label>
+          <input type="range" id="genLen" min="8" max="64" value="16">
+        </div>
+        <div class="gen-grid">
+          <label><input type="checkbox" id="genUpper" checked> ABC</label>
+          <label><input type="checkbox" id="genLower" checked> abc</label>
+          <label><input type="checkbox" id="genNumber" checked> 123</label>
+          <label><input type="checkbox" id="genSpecial" checked> !@#</label>
+        </div>
+        <button class="gen-btn" id="genBtn">⚡ Generate & Use</button>
+      </div>
+    </div>
+
+    <button class="copy-btn" id="copyBtn">📋 Copy Password</button>
+  </div>
+
+  <style>
+    /* Generator Styles */
+    .generator-card {
+      background: rgba(78, 184, 221, 0.05);
+      border: 1.5px dashed var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 1.25em;
+      margin-bottom: 1.75rem;
+    }
+    .gen-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .gen-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .gen-row label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .gen-row input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .gen-grid label {
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .gen-btn {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      padding: 0.6rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .gen-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+  </style>
+
+  <script>
+    // ── Password Generator Logic ────────────────────────────
+    const genBtn = document.getElementById('genBtn');
+    const genLen = document.getElementById('genLen');
+    const lenVal = document.getElementById('lenVal');
+    
+    genLen.addEventListener('input', () => lenVal.textContent = genLen.value);
+
+    function generate() {
+      const length = parseInt(genLen.value);
+      const hasUpper = document.getElementById('genUpper').checked;
+      const hasLower = document.getElementById('genLower').checked;
+      const hasNumber = document.getElementById('genNumber').checked;
+      const hasSpecial = document.getElementById('genSpecial').checked;
+
+      let charset = "";
+      if (hasLower) charset += "abcdefghijklmnopqrstuvwxyz";
+      if (hasUpper) charset += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (hasNumber) charset += "0123456789";
+      if (hasSpecial) charset += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+
+      if (!charset) return "";
+
+      let password = "";
+      const array = new Uint32Array(length);
+      window.crypto.getRandomValues(array);
+
+      for (let i = 0; i < length; i++) {
+        password += charset[array[i] % charset.length];
+      }
+      return password;
+    }
+
+    genBtn.addEventListener('click', () => {
+      const newPwd = generate();
+      if (newPwd) {
+        pwdInput.value = newPwd;
+        analyze();
+        // Visual feedback
+        pwdInput.classList.add('gen-flash');
+        setTimeout(() => pwdInput.classList.remove('gen-flash'), 500);
+      }
+    });
+    // ── Theme toggle ────────────────────────────────────────
+    const html = document.documentElement;
+    const tog = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', saved);
+    tog.textContent = saved === 'dark' ? '☀️ Light' : '🌙 Dark';
+    tog.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      tog.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    });
+
+    // ── Eye toggle ──────────────────────────────────────────
+    const pwdInput = document.getElementById('pwdInput');
+    const eyeBtn = document.getElementById('eyeBtn');
+    eyeBtn.addEventListener('click', () => {
+      const show = pwdInput.type === 'password';
+      pwdInput.type = show ? 'text' : 'password';
+      eyeBtn.textContent = show ? '🙈' : '👁️';
+    });
+
+    // ── Copy ────────────────────────────────────────────────
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      if (!pwdInput.value) return;
+      navigator.clipboard.writeText(pwdInput.value).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = '📋 Copy Password', 2000);
+      });
+    });
+
+    // ── Common weak passwords (sample list) ─────────────────
+    const COMMON = new Set(['password','123456','password1','qwerty','abc123','letmein','monkey','1234567890','iloveyou','admin','welcome','login','master','dragon','sunshine','princess','passw0rd','123456789','111111','000000']);
+
+    // ── Entropy & pool ──────────────────────────────────────
+    function charPool(p) {
+      let pool = 0;
+      if (/[a-z]/.test(p)) pool += 26;
+      if (/[A-Z]/.test(p)) pool += 26;
+      if (/[0-9]/.test(p)) pool += 10;
+      if (/[^A-Za-z0-9]/.test(p)) pool += 32;
+      return pool;
+    }
+    function entropy(p) {
+      const pool = charPool(p);
+      if (!pool || !p.length) return 0;
+      return Math.round(p.length * Math.log2(pool));
+    }
+
+    // ── Crack time estimate ──────────────────────────────────
+    function crackTime(entropyBits) {
+      // assume 10B guesses/sec (modern GPU cluster)
+      const guesses = Math.pow(2, entropyBits);
+      const secs = guesses / 1e10;
+      if (secs < 1) return 'Instant';
+      if (secs < 60) return `${Math.round(secs)} seconds`;
+      if (secs < 3600) return `${Math.round(secs/60)} minutes`;
+      if (secs < 86400) return `${Math.round(secs/3600)} hours`;
+      if (secs < 2592000) return `${Math.round(secs/86400)} days`;
+      if (secs < 31536000) return `${Math.round(secs/2592000)} months`;
+      if (secs < 3153600000) return `${Math.round(secs/31536000)} years`;
+      return 'Centuries+';
+    }
+
+    // ── Score ───────────────────────────────────────────────
+    function score(p) {
+      if (!p) return 0;
+      let s = 0;
+      if (p.length >= 8) s++;
+      if (p.length >= 14) s++;
+      if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++;
+      if (/[0-9]/.test(p)) s++;
+      if (/[^A-Za-z0-9]/.test(p)) s++;
+      if (COMMON.has(p.toLowerCase())) s = Math.min(s, 1);
+      return Math.min(5, s);
+    }
+
+    const LABELS = ['','Very Weak','Weak','Medium','Strong','Very Strong'];
+    const BADGE_CLS = ['','s1','s2','s3','s4','s5'];
+    const SEG_CLS = ['','c1','c2','c3','c4','c5'];
+
+    function check(id, pass) {
+      const el = document.getElementById(id);
+      const icon = el.querySelector('.icon');
+      if (pass) {
+        el.classList.replace('fail','pass');
+        icon.textContent = '✅';
+      } else {
+        el.classList.replace('pass','fail');
+        icon.textContent = '❌';
+      }
+    }
+
+    function analyze() {
+      const p = pwdInput.value;
+      const sc = score(p);
+      const segs = ['s1','s2','s3','s4','s5'].map(id => document.getElementById(id));
+
+      // meter
+      segs.forEach((seg, i) => {
+        seg.className = 'seg';
+        if (p && i < sc) seg.classList.add(SEG_CLS[sc]);
+      });
+
+      // badge
+      const badge = document.getElementById('strengthBadge');
+      badge.className = 'strength-badge';
+      if (p) {
+        badge.classList.add(BADGE_CLS[sc]);
+        badge.textContent = LABELS[sc];
+      } else {
+        badge.textContent = 'Enter a password';
+      }
+
+      // checks
+      check('ck-len8',    p.length >= 8);
+      check('ck-len14',   p.length >= 14);
+      check('ck-upper',   /[A-Z]/.test(p));
+      check('ck-lower',   /[a-z]/.test(p));
+      check('ck-digit',   /[0-9]/.test(p));
+      check('ck-special', /[^A-Za-z0-9]/.test(p));
+
+      // stats
+      const ent = entropy(p);
+      document.getElementById('statLen').textContent = p.length;
+      document.getElementById('statEntropy').textContent = ent;
+      document.getElementById('statPool').textContent = p ? charPool(p) : 0;
+      document.getElementById('crackTime').textContent = p ? crackTime(ent) : '—';
+
+      // tips
+      const tips = [];
+      if (!p) { renderTips([]); return; }
+      if (COMMON.has(p.toLowerCase())) tips.push('This is a very commonly used password — avoid it entirely.');
+      if (p.length < 8)  tips.push('Make it at least 8 characters long.');
+      if (p.length < 14) tips.push('Aim for 14+ characters for strong security.');
+      if (!/[A-Z]/.test(p)) tips.push('Add at least one uppercase letter.');
+      if (!/[a-z]/.test(p)) tips.push('Add at least one lowercase letter.');
+      if (!/[0-9]/.test(p)) tips.push('Include at least one number.');
+      if (!/[^A-Za-z0-9]/.test(p)) tips.push('Add special characters like @, #, $, !, etc.');
+      if (/(.)\1{2,}/.test(p)) tips.push('Avoid repeating characters (e.g. "aaa").');
+      if (/^[a-zA-Z]+$/.test(p)) tips.push('Mix letters with numbers and symbols.');
+      renderTips(tips);
+    }
+
+    function renderTips(tips) {
+      const list = document.getElementById('tipList');
+      const good = document.getElementById('allGood');
+      list.innerHTML = '';
+      if (tips.length === 0 && pwdInput.value) {
+        good.style.display = 'block';
+      } else {
+        good.style.display = 'none';
+        tips.forEach(t => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          list.appendChild(li);
+        });
+      }
+    }
+
+    pwdInput.addEventListener('input', analyze);
+  </script>
+</body>
+</html>
